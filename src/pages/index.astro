@@ -1,11 +1,1225 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+// RyBeats Beat Store - Professional Edition
+// Modern Trap/HipHop aesthetic with Admin Panel
 ---
 
-<Layout>
-	<Welcome />
-</Layout>
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RyBeats - Premium Hip Hop & Trap Beats</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@400;700&family=Clash+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script src="https://js.stripe.com/v3/"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --primary: #00ff41;
+      --secondary: #ff006e;
+      --dark: #0a0a0a;
+      --darker: #050505;
+      --card-bg: #1a1a1a;
+      --text: #e0e0e0;
+      --text-light: #999999;
+      --accent: #00d4ff;
+    }
+
+    body {
+      font-family: 'Space Mono', monospace;
+      background: #000;
+      color: var(--text);
+      line-height: 1.6;
+      overflow-x: hidden;
+    }
+
+    /* Navigation */
+    header {
+      position: fixed;
+      top: 0;
+      width: 100%;
+      z-index: 1000;
+      background: rgba(0, 0, 0, 0.95);
+      border-bottom: 1px solid var(--primary);
+      padding: 1.5rem 2rem;
+      backdrop-filter: blur(10px);
+    }
+
+    nav {
+      max-width: 1400px;
+      margin: 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--primary);
+      text-transform: uppercase;
+      letter-spacing: 3px;
+    }
+
+    .nav-right {
+      display: flex;
+      gap: 2rem;
+      align-items: center;
+    }
+
+    .nav-links a {
+      color: var(--text);
+      text-decoration: none;
+      font-size: 0.9rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      transition: color 0.3s;
+    }
+
+    .nav-links a:hover {
+      color: var(--primary);
+    }
+
+    .cart-icon {
+      position: relative;
+      cursor: pointer;
+      font-size: 1.5rem;
+    }
+
+    .cart-count {
+      position: absolute;
+      top: -8px;
+      right: -8px;
+      background: var(--secondary);
+      color: #000;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.7rem;
+      font-weight: 700;
+    }
+
+    .admin-btn {
+      padding: 0.7rem 1.5rem;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 4px;
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.75rem;
+      transition: all 0.3s;
+    }
+
+    .admin-btn:hover {
+      background: var(--secondary);
+    }
+
+    /* Hero */
+    .hero {
+      margin-top: 80px;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 2rem;
+      background: linear-gradient(135deg, #0a0a0a 0%, #1a0a1a 100%);
+    }
+
+    .hero::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -10%;
+      width: 600px;
+      height: 600px;
+      background: radial-gradient(circle, rgba(0, 255, 65, 0.1) 0%, transparent 70%);
+      border-radius: 50%;
+      animation: float 8s ease-in-out infinite;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(30px); }
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 10;
+      text-align: center;
+      max-width: 1000px;
+      animation: fadeInUp 1s ease-out;
+    }
+
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero h1 {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 5rem;
+      font-weight: 700;
+      margin-bottom: 1rem;
+      letter-spacing: -2px;
+      line-height: 1;
+      text-transform: uppercase;
+    }
+
+    .hero h1 .highlight {
+      color: var(--primary);
+    }
+
+    .hero p {
+      font-size: 1.2rem;
+      color: var(--text-light);
+      margin-bottom: 2rem;
+      letter-spacing: 1px;
+    }
+
+    .cta-button {
+      padding: 1rem 3rem;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      border-radius: 0;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      transition: all 0.3s;
+      font-family: 'Clash Display', sans-serif;
+    }
+
+    .cta-button:hover {
+      background: var(--secondary);
+      transform: skewX(-5deg);
+    }
+
+    /* Beats Grid */
+    .beats-section {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 5rem 2rem;
+    }
+
+    .section-title {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 3rem;
+      text-transform: uppercase;
+      margin-bottom: 3rem;
+      letter-spacing: 2px;
+    }
+
+    .section-title .accent {
+      color: var(--primary);
+    }
+
+    .filter-buttons {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 3rem;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      padding: 0.7rem 1.5rem;
+      background: var(--card-bg);
+      color: var(--text);
+      border: 2px solid var(--text-light);
+      border-radius: 0;
+      cursor: pointer;
+      text-transform: uppercase;
+      font-size: 0.8rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      font-weight: 700;
+    }
+
+    .filter-btn:hover,
+    .filter-btn.active {
+      background: var(--primary);
+      color: #000;
+      border-color: var(--primary);
+    }
+
+    .beats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+      gap: 2rem;
+    }
+
+    .beat-card {
+      background: var(--card-bg);
+      border: 1px solid #333;
+      position: relative;
+      overflow: hidden;
+      animation: slideIn 0.6s ease-out;
+      transition: all 0.3s;
+      cursor: pointer;
+    }
+
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .beat-card:hover {
+      border-color: var(--primary);
+      box-shadow: 0 0 20px rgba(0, 255, 65, 0.2);
+      transform: translateY(-5px);
+    }
+
+    .beat-image {
+      width: 100%;
+      height: 250px;
+      background: linear-gradient(135deg, #1a1a1a, #2a1a2a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3rem;
+      color: var(--primary);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .beat-image img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .play-icon {
+      position: absolute;
+      width: 60px;
+      height: 60px;
+      background: rgba(0, 255, 65, 0.9);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      opacity: 0;
+      transition: all 0.3s;
+    }
+
+    .beat-card:hover .play-icon {
+      opacity: 1;
+    }
+
+    .beat-info {
+      padding: 1.5rem;
+    }
+
+    .beat-name {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    .beat-meta {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 1rem;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .beat-meta span {
+      display: flex;
+      align-items: center;
+      gap: 0.3rem;
+    }
+
+    .beat-prices {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+      border-top: 1px solid #333;
+      padding-top: 1rem;
+    }
+
+    .price-option {
+      flex: 1;
+      text-align: center;
+    }
+
+    .price-label {
+      font-size: 0.7rem;
+      color: var(--text-light);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 0.3rem;
+    }
+
+    .price {
+      font-family: 'Clash Display', sans-serif;
+      font-size: 1.3rem;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .add-to-cart {
+      width: 100%;
+      padding: 0.8rem;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+    }
+
+    .add-to-cart:hover {
+      background: var(--secondary);
+    }
+
+    /* Cart Modal */
+    .cart-modal {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.9);
+      z-index: 2000;
+      animation: fadeIn 0.3s;
+    }
+
+    .cart-modal.active {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .cart-content {
+      background: var(--dark);
+      width: 90%;
+      max-width: 600px;
+      border: 2px solid var(--primary);
+      padding: 2rem;
+      max-height: 80vh;
+      overflow-y: auto;
+      animation: slideUp 0.3s;
+    }
+
+    @keyframes slideUp {
+      from {
+        transform: translateY(50px);
+        opacity: 0;
+      }
+      to {
+        transform: translateY(0);
+        opacity: 1;
+      }
+    }
+
+    .cart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .cart-header h2 {
+      font-family: 'Clash Display', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .close-btn {
+      background: none;
+      border: none;
+      color: var(--text);
+      font-size: 1.5rem;
+      cursor: pointer;
+    }
+
+    .cart-items {
+      margin-bottom: 2rem;
+    }
+
+    .cart-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 1rem;
+      background: var(--card-bg);
+      margin-bottom: 1rem;
+      border-left: 3px solid var(--primary);
+    }
+
+    .cart-item-info h4 {
+      margin-bottom: 0.5rem;
+      text-transform: uppercase;
+    }
+
+    .cart-item-info p {
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .cart-item-price {
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    .remove-btn {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 0.5rem 1rem;
+      cursor: pointer;
+      font-weight: 700;
+      transition: opacity 0.3s;
+    }
+
+    .remove-btn:hover {
+      opacity: 0.8;
+    }
+
+    .cart-total {
+      font-size: 1.5rem;
+      font-weight: 700;
+      margin-bottom: 2rem;
+      padding-top: 1rem;
+      border-top: 2px solid var(--primary);
+      display: flex;
+      justify-content: space-between;
+    }
+
+    .checkout-btn {
+      width: 100%;
+      padding: 1rem;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      font-family: 'Clash Display', sans-serif;
+    }
+
+    .checkout-btn:hover {
+      background: var(--secondary);
+    }
+
+    /* Admin Panel */
+    .admin-panel {
+      display: none;
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.95);
+      z-index: 3000;
+      overflow-y: auto;
+      padding: 2rem;
+    }
+
+    .admin-panel.active {
+      display: block;
+      animation: fadeIn 0.3s;
+    }
+
+    .admin-container {
+      max-width: 1200px;
+      margin: 0 auto;
+    }
+
+    .admin-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+      padding-bottom: 1rem;
+      border-bottom: 2px solid var(--primary);
+    }
+
+    .admin-header h1 {
+      font-family: 'Clash Display', sans-serif;
+      text-transform: uppercase;
+      letter-spacing: 2px;
+    }
+
+    .logout-btn {
+      padding: 0.7rem 1.5rem;
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+    }
+
+    .admin-tabs {
+      display: flex;
+      gap: 1rem;
+      margin-bottom: 2rem;
+      border-bottom: 1px solid #333;
+    }
+
+    .admin-tab {
+      padding: 1rem 1.5rem;
+      background: none;
+      border: none;
+      color: var(--text-light);
+      cursor: pointer;
+      font-weight: 700;
+      text-transform: uppercase;
+      border-bottom: 3px solid transparent;
+      transition: all 0.3s;
+    }
+
+    .admin-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .admin-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      background: var(--card-bg);
+      padding: 2rem;
+      border: 1px solid #333;
+      margin-bottom: 2rem;
+    }
+
+    .admin-form.full {
+      grid-template-columns: 1fr;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .form-group label {
+      margin-bottom: 0.5rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+    }
+
+    .form-group input,
+    .form-group select,
+    .form-group textarea {
+      padding: 0.8rem;
+      background: #000;
+      border: 1px solid #333;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.95rem;
+    }
+
+    .form-group input:focus,
+    .form-group select:focus,
+    .form-group textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 10px rgba(0, 255, 65, 0.2);
+    }
+
+    .submit-btn {
+      padding: 1rem;
+      background: var(--primary);
+      color: #000;
+      border: none;
+      font-weight: 700;
+      text-transform: uppercase;
+      cursor: pointer;
+      font-size: 1rem;
+      letter-spacing: 1px;
+      transition: all 0.3s;
+      font-family: 'Clash Display', sans-serif;
+    }
+
+    .submit-btn:hover {
+      background: var(--secondary);
+    }
+
+    /* Responsive */
+    @media (max-width: 768px) {
+      .hero h1 {
+        font-size: 2.5rem;
+      }
+
+      .beats-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .admin-form {
+        grid-template-columns: 1fr;
+      }
+
+      .nav-links {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Navigation -->
+  <header>
+    <nav>
+      <div class="logo">RyBeats</div>
+      <div class="nav-right">
+        <div class="nav-links">
+          <a href="#beats">Beats</a>
+          <a href="#about">About</a>
+        </div>
+        <div class="cart-icon" id="cartIcon">
+          🛒
+          <span class="cart-count" id="cartCount">0</span>
+        </div>
+        <button class="admin-btn" id="adminBtn">Admin</button>
+      </div>
+    </nav>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>PREMIUM <span class="highlight">TRAP</span> & HIP HOP BEATS</h1>
+      <p>HANDCRAFTED INSTRUMENTALS FOR YOUR NEXT HIT</p>
+      <button class="cta-button" onclick="document.getElementById('beats').scrollIntoView({behavior: 'smooth'})">
+        BROWSE BEATS
+      </button>
+    </div>
+  </section>
+
+  <!-- Beats Section -->
+  <section class="beats-section" id="beats">
+    <h2 class="section-title">AVAILABLE <span class="accent">BEATS</span></h2>
+    
+    <div class="filter-buttons">
+      <button class="filter-btn active" data-genre="all">ALL</button>
+      <button class="filter-btn" data-genre="trap">TRAP</button>
+      <button class="filter-btn" data-genre="hiphop">HIP HOP</button>
+      <button class="filter-btn" data-genre="pop">POP</button>
+      <button class="filter-btn" data-genre="rnb">R&B</button>
+    </div>
+
+    <div class="beats-grid" id="beatsGrid">
+      <!-- Beats will load here from Supabase -->
+    </div>
+  </section>
+
+  <!-- Cart Modal -->
+  <div class="cart-modal" id="cartModal">
+    <div class="cart-content">
+      <div class="cart-header">
+        <h2>Shopping Cart</h2>
+        <button class="close-btn" id="closeCartBtn">✕</button>
+      </div>
+      <div class="cart-items" id="cartItems">
+        <!-- Cart items will appear here -->
+      </div>
+      <div class="cart-total">
+        <span>TOTAL:</span>
+        <span id="cartTotalPrice">0 KR</span>
+      </div>
+      <button class="checkout-btn" id="checkoutBtn">CHECKOUT</button>
+    </div>
+  </div>
+
+  <!-- Admin Panel -->
+  <div class="admin-panel" id="adminPanel">
+    <div class="admin-container">
+      <div class="admin-header">
+        <h1>ADMIN PANEL</h1>
+        <button class="logout-btn" id="logoutBtn">LOGOUT</button>
+      </div>
+
+      <div class="admin-tabs">
+        <button class="admin-tab active" data-tab="beats">Manage Beats</button>
+        <button class="admin-tab" data-tab="orders">Orders</button>
+        <button class="admin-tab" data-tab="settings">Settings</button>
+      </div>
+
+      <!-- Beats Management -->
+      <div id="beatsTab" class="admin-tab-content active">
+        <h2 style="margin-bottom: 2rem; font-family: 'Clash Display'; text-transform: uppercase; letter-spacing: 2px;">ADD NEW BEAT</h2>
+        
+        <form class="admin-form full" id="addBeatForm">
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem;">
+            <div class="form-group">
+              <label>Beat Name</label>
+              <input type="text" id="beatName" required>
+            </div>
+            <div class="form-group">
+              <label>Genre</label>
+              <select id="beatGenre" required>
+                <option>Trap</option>
+                <option>HipHop</option>
+                <option>Pop</option>
+                <option>RnB</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>BPM</label>
+              <input type="number" id="beatBpm" required>
+            </div>
+            <div class="form-group">
+              <label>Key</label>
+              <input type="text" id="beatKey" placeholder="e.g. Am, C#m" required>
+            </div>
+            <div class="form-group">
+              <label>Length (mm:ss)</label>
+              <input type="text" id="beatLength" placeholder="2:30" required>
+            </div>
+            <div class="form-group">
+              <label>Standard License Price (kr)</label>
+              <input type="number" id="beatPriceStandard" value="249" required>
+            </div>
+            <div class="form-group">
+              <label>Exclusive License Price (kr)</label>
+              <input type="number" id="beatPriceExclusive" value="499" required>
+            </div>
+          </div>
+
+          <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 1.5rem; margin-top: 1.5rem;">
+            <div class="form-group">
+              <label>Cover Image (JPG/PNG)</label>
+              <input type="file" id="beatImageFile" accept="image/*" required>
+              <small style="color: var(--text-light); margin-top: 0.5rem; display: block;">Uploading...</small>
+            </div>
+
+            <div class="form-group">
+              <label>Preview (30 sec MP3/WAV)</label>
+              <input type="file" id="beatPreviewFile" accept="audio/*" required>
+              <small style="color: var(--text-light); margin-top: 0.5rem; display: block;">Uploading...</small>
+            </div>
+
+            <div class="form-group">
+              <label>Full Beat File (MP3/WAV)</label>
+              <input type="file" id="beatFileFile" accept="audio/*" required>
+              <small style="color: var(--text-light); margin-top: 0.5rem; display: block;">Uploading...</small>
+            </div>
+          </div>
+
+          <button type="submit" class="submit-btn" style="margin-top: 1.5rem;">ADD BEAT</button>
+        </form>
+
+        <h2 style="margin-top: 3rem; margin-bottom: 2rem; font-family: 'Clash Display'; text-transform: uppercase; letter-spacing: 2px;">YOUR BEATS</h2>
+        <div id="beatsList" style="display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 1.5rem;">
+          <!-- Beats list will load here -->
+        </div>
+      </div>
+
+      <!-- Orders Tab -->
+      <div id="ordersTab" class="admin-tab-content">
+        <h2 style="margin-bottom: 2rem; font-family: 'Clash Display'; text-transform: uppercase; letter-spacing: 2px;">ORDERS</h2>
+        <div id="ordersList" style="background: var(--card-bg); padding: 2rem; border: 1px solid #333;">
+          <p>Orders will appear here</p>
+        </div>
+      </div>
+
+      <!-- Settings Tab -->
+      <div id="settingsTab" class="admin-tab-content">
+        <h2 style="margin-bottom: 2rem; font-family: 'Clash Display'; text-transform: uppercase; letter-spacing: 2px;">THEME SETTINGS</h2>
+        <form class="admin-form">
+          <div class="form-group">
+            <label>Primary Color (Accent)</label>
+            <input type="color" id="primaryColor" value="#00ff41">
+          </div>
+          <div class="form-group">
+            <label>Secondary Color</label>
+            <input type="color" id="secondaryColor" value="#ff006e">
+          </div>
+          <button type="button" class="submit-btn">SAVE THEME</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // RyBeats Store - Complete System with Supabase Storage
+    const SUPABASE_URL = 'https://aoimgvmxdkcppcqfuhwk.supabase.co';
+    const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFvaW1ndm14ZGtjcHBjcWZ1aHdrIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzg3MzMzNzQsImV4cCI6MjA5NDMwOTM3NH0.Tt9EI6kj0bGKLx4npAfrmP50hxvu9Ele7u6duzrCETk';
+
+    class RyBeatsStore {
+      constructor() {
+        this.cart = [];
+        this.beats = [];
+        this.isAdmin = false;
+        this.adminLoggedIn = false;
+        this.uploadingFiles = { image: false, preview: false, file: false };
+        this.init();
+      }
+
+      async init() {
+        this.loadCart();
+        this.loadBeatsFromLocalStorage();
+        this.setupEventListeners();
+        this.renderBeats();
+      }
+
+      loadBeatsFromLocalStorage() {
+        const saved = localStorage.getItem('rybeats-beats');
+        if (saved) {
+          this.beats = JSON.parse(saved);
+        } else {
+          this.beats = this.getDemoBeats();
+          this.saveBeatsToLocalStorage();
+        }
+      }
+
+      saveBeatsToLocalStorage() {
+        localStorage.setItem('rybeats-beats', JSON.stringify(this.beats));
+      }
+
+      getDemoBeats() {
+        return [
+          {
+            id: 1,
+            name: 'Demo Beat',
+            genre: 'Trap',
+            bpm: 140,
+            key: 'Am',
+            length: '2:30',
+            price_standard: 249,
+            price_exclusive: 499,
+            image: null,
+            preview: null,
+            file: null
+          }
+        ];
+      }
+
+      async uploadFile(file, bucket) {
+        if (!file) return null;
+
+        const timestamp = Date.now();
+        const filename = timestamp + '-' + file.name;
+        
+        try {
+          const formData = new FormData();
+          formData.append('', file);
+
+          const response = await fetch(
+            `${SUPABASE_URL}/storage/v1/object/${bucket}/${filename}`,
+            {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${SUPABASE_KEY}`,
+                'x-upsert': 'false'
+              },
+              body: file
+            }
+          );
+
+          if (response.ok) {
+            const publicUrl = `${SUPABASE_URL}/storage/v1/object/public/${bucket}/${filename}`;
+            return publicUrl;
+          } else {
+            console.error('Upload failed:', response.statusText);
+            return null;
+          }
+        } catch (error) {
+          console.error('Upload error:', error);
+          return null;
+        }
+      }
+
+      async addNewBeat() {
+        const imageFile = document.getElementById('beatImageFile').files[0];
+        const previewFile = document.getElementById('beatPreviewFile').files[0];
+        const beatFile = document.getElementById('beatFileFile').files[0];
+
+        if (!imageFile || !previewFile || !beatFile) {
+          alert('Please upload all files (image, preview, and beat file)');
+          return;
+        }
+
+        alert('Uploading files to Supabase Storage...');
+
+        const imageUrl = await this.uploadFile(imageFile, 'beat-images');
+        const previewUrl = await this.uploadFile(previewFile, 'beat-previews');
+        const fileUrl = await this.uploadFile(beatFile, 'beat-files');
+
+        if (!imageUrl || !previewUrl || !fileUrl) {
+          alert('Upload failed. Please try again.');
+          return;
+        }
+
+        const newBeat = {
+          id: Math.max(...this.beats.map(b => b.id), 0) + 1,
+          name: document.getElementById('beatName').value,
+          genre: document.getElementById('beatGenre').value,
+          bpm: parseInt(document.getElementById('beatBpm').value),
+          key: document.getElementById('beatKey').value,
+          length: document.getElementById('beatLength').value,
+          price_standard: parseInt(document.getElementById('beatPriceStandard').value),
+          price_exclusive: parseInt(document.getElementById('beatPriceExclusive').value),
+          image: imageUrl,
+          preview: previewUrl,
+          file: fileUrl
+        };
+
+        this.beats.push(newBeat);
+        this.saveBeatsToLocalStorage();
+        this.renderBeats();
+        this.renderBeatsList();
+        document.getElementById('addBeatForm').reset();
+        alert('✓ Beat added successfully! Files uploaded to Supabase.');
+      }
+
+      renderBeats(genre = 'all') {
+        const grid = document.getElementById('beatsGrid');
+        const filtered = genre === 'all' 
+          ? this.beats 
+          : this.beats.filter(b => b.genre.toLowerCase() === genre.toLowerCase());
+
+        grid.innerHTML = filtered.map(beat => `
+          <div class="beat-card">
+            <div class="beat-image">
+              ${beat.image ? `<img src="${beat.image}" alt="${beat.name}">` : '🎵'}
+              <div class="play-icon" onclick="if('${beat.preview}') { const audio = new Audio('${beat.preview}'); audio.play(); }">▶</div>
+            </div>
+            <div class="beat-info">
+              <h3 class="beat-name">${beat.name}</h3>
+              <div class="beat-meta">
+                <span>🎚️ ${beat.bpm} BPM</span>
+                <span>🎹 ${beat.key}</span>
+                <span>⏱️ ${beat.length}</span>
+              </div>
+              <div class="beat-prices">
+                <div class="price-option">
+                  <div class="price-label">Standard</div>
+                  <div class="price">${beat.price_standard} kr</div>
+                  <button class="add-to-cart" onclick="store.addToCart(${beat.id}, '${beat.name}', ${beat.price_standard}, 'Standard')">ADD</button>
+                </div>
+                <div class="price-option">
+                  <div class="price-label">Exclusive</div>
+                  <div class="price">${beat.price_exclusive} kr</div>
+                  <button class="add-to-cart" onclick="store.addToCart(${beat.id}, '${beat.name}', ${beat.price_exclusive}, 'Exclusive')">ADD</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      addToCart(id, name, price, license) {
+        this.cart.push({ id, name, price, license });
+        this.saveCart();
+        this.updateCartUI();
+        alert('✓ ' + name + ' (' + license + ') added to cart!');
+      }
+
+      removeFromCart(index) {
+        this.cart.splice(index, 1);
+        this.saveCart();
+        this.updateCartUI();
+      }
+
+      updateCartUI() {
+        const count = document.getElementById('cartCount');
+        count.textContent = this.cart.length;
+
+        const itemsDiv = document.getElementById('cartItems');
+        const totalDiv = document.getElementById('cartTotalPrice');
+        
+        let total = 0;
+        itemsDiv.innerHTML = this.cart.map((item, i) => {
+          total += item.price;
+          return '<div class="cart-item"><div class="cart-item-info"><h4>' + item.name + '</h4><p>' + item.license + ' License</p></div><div class="cart-item-price">' + item.price + ' kr</div><button class="remove-btn" onclick="store.removeFromCart(' + i + ')">REMOVE</button></div>';
+        }).join('');
+
+        totalDiv.textContent = total + ' KR';
+      }
+
+      saveCart() {
+        localStorage.setItem('rybeats-cart', JSON.stringify(this.cart));
+      }
+
+      loadCart() {
+        const saved = localStorage.getItem('rybeats-cart');
+        this.cart = saved ? JSON.parse(saved) : [];
+        this.updateCartUI();
+      }
+
+      setupEventListeners() {
+        // Cart
+        const cartIcon = document.getElementById('cartIcon');
+        if (cartIcon) {
+          cartIcon.addEventListener('click', () => {
+            document.getElementById('cartModal').classList.add('active');
+          });
+        }
+
+        const closeCartBtn = document.getElementById('closeCartBtn');
+        if (closeCartBtn) {
+          closeCartBtn.addEventListener('click', () => {
+            document.getElementById('cartModal').classList.remove('active');
+          });
+        }
+
+        // Admin
+        const adminBtn = document.getElementById('adminBtn');
+        if (adminBtn) {
+          adminBtn.addEventListener('click', () => {
+            this.showAdminPanel();
+          });
+        }
+
+        const logoutBtn = document.getElementById('logoutBtn');
+        if (logoutBtn) {
+          logoutBtn.addEventListener('click', () => {
+            this.hideAdminPanel();
+          });
+        }
+
+        // Filters
+        document.querySelectorAll('.filter-btn').forEach(btn => {
+          btn.addEventListener('click', (e) => {
+            document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+            e.target.classList.add('active');
+            this.renderBeats(e.target.dataset.genre);
+          });
+        });
+
+        // Admin tabs
+        document.querySelectorAll('.admin-tab').forEach(tab => {
+          tab.addEventListener('click', (e) => {
+            document.querySelectorAll('.admin-tab').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.admin-tab-content').forEach(c => c.classList.remove('active'));
+            e.target.classList.add('active');
+            const tabName = e.target.dataset.tab + 'Tab';
+            const tabContent = document.getElementById(tabName);
+            if (tabContent) {
+              tabContent.classList.add('active');
+            }
+          });
+        });
+
+        // Add beat form
+        const addBeatForm = document.getElementById('addBeatForm');
+        if (addBeatForm) {
+          addBeatForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            this.addNewBeat();
+          });
+        }
+
+        // Checkout
+        const checkoutBtn = document.getElementById('checkoutBtn');
+        if (checkoutBtn) {
+          checkoutBtn.addEventListener('click', () => {
+            this.handleCheckout();
+          });
+        }
+      }
+
+      renderBeatsList() {
+        const beatsList = document.getElementById('beatsList');
+        if (beatsList) {
+          beatsList.innerHTML = this.beats.map(beat => `
+            <div class="beat-card" style="background: var(--card-bg); padding: 1.5rem;">
+              <h4 style="margin-bottom: 0.5rem;">${beat.name}</h4>
+              <p style="font-size: 0.85rem; color: var(--text-light); margin-bottom: 1rem;">
+                ${beat.genre} • ${beat.bpm}BPM • ${beat.key}
+              </p>
+              <div style="font-size: 0.9rem; margin-bottom: 1rem;">
+                <div>Standard: ${beat.price_standard} kr</div>
+                <div>Exclusive: ${beat.price_exclusive} kr</div>
+                ${beat.image ? '<div style="color: var(--primary);">✓ Image uploaded</div>' : ''}
+                ${beat.preview ? '<div style="color: var(--primary);">✓ Preview uploaded</div>' : ''}
+                ${beat.file ? '<div style="color: var(--primary);">✓ Full file uploaded</div>' : ''}
+              </div>
+              <button class="submit-btn" style="width: 100%; padding: 0.5rem;" onclick="store.deleteBeat(${beat.id})">DELETE</button>
+            </div>
+          `).join('');
+        }
+      }
+
+      deleteBeat(id) {
+        if (confirm('Delete this beat?')) {
+          this.beats = this.beats.filter(b => b.id !== id);
+          this.saveBeatsToLocalStorage();
+          this.renderBeatsList();
+          this.renderBeats();
+        }
+      }
+
+      showAdminPanel() {
+        const password = prompt('Enter admin password:');
+        if (password === 'rybeats2024') {
+          document.getElementById('adminPanel').classList.add('active');
+          this.adminLoggedIn = true;
+          this.renderBeatsList();
+        } else if (password !== null) {
+          alert('Wrong password!');
+        }
+      }
+
+      hideAdminPanel() {
+        document.getElementById('adminPanel').classList.remove('active');
+      }
+
+      handleCheckout() {
+        if (this.cart.length === 0) {
+          alert('Din varukorg är tom!');
+          return;
+        }
+
+        const total = this.cart.reduce((sum, item) => sum + item.price, 0);
+        const items = this.cart.map(item => item.name + ' (' + item.license + '): ' + item.price + ' kr').join('\n');
+
+        const checkoutDetails = 'RyBeats Checkout\n\nITEMS:\n' + items + '\n\nTOTAL: ' + total + ' kr\n\nVälj betalningsmetod:\n1. Swish\n2. Klarna\n3. Kort';
+
+        alert(checkoutDetails);
+      }
+    }
+
+    // Initialize store
+    const store = new RyBeatsStore();
+  </script>
+</body>
+</html>
+
